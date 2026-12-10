@@ -154,6 +154,11 @@
           "type": "boolean",
           "description": "Value of TFP_Q%LLGP in domain namelist for c903. True for gridpoint humidity."
         },
+        "fix_snow_layer": {
+          "type": "boolean",
+          "description": "Whether to fix snow layer in marsprep",
+          "default": true
+        },
         "lam": {
           "title": "LAM related boundary settings",
           "description": "LAM related boundary settings",
@@ -183,9 +188,12 @@
               "description": "Selection",
               "enum": [
                 "atos_bologna_DT",
+                "atos_bologna_DT_GRIB2",
                 "lumi_DT",
                 "ATOS_DT",
                 "HRES",
+                "HRES_GRIB2",
+                "HRES_GRIB2_TEST",
                 "@HOST@_DT",
                 "DT12",
                 "i5qp",
@@ -423,10 +431,6 @@
         },
         "interpolate_boundaries": {
           "description": "Activates the boundary interpolation",
-          "type": "boolean"
-        },
-        "do_interpolsstsic": {
-          "description": "Activates the SST & SIC boundary interpolation",
           "type": "boolean"
         },
         "do_marsprep": {
@@ -682,7 +686,7 @@
         "arch_dir": {
           "type": "string",
           "description": "Directory where arch files can be found",
-          "default": "@CASEDIR@/IAL/bundle/arch"
+          "default": "@COMPILE.IAL_DIR@/bundle/arch"
         },
         "dir": {
           "type": "string",
@@ -702,7 +706,7 @@
         "bundle_file": {
           "type": "string",
           "description": "bundle used for compiling binaries",
-          "default": "@CASEDIR@/IAL/bundle/bundle.yml"
+          "default": "@COMPILE.IAL_DIR@/bundle/bundle.yml"
         },
         "ninja": {
           "type": "boolean",
@@ -1026,7 +1030,7 @@
           "description": "Experiment name",
           "default": "tactus_case",
           "type": "string",
-          "pattern": "^([a-zA-Z0-9_@][a-zA-Z0-9_@.]*)?$"
+          "pattern": "^([a-zA-Z0-9_@][a-zA-Z0-9_@]*)?$"
         },
         "member_str": {
           "description": "String identifier of a member in the ensemble",
@@ -1172,7 +1176,7 @@
           "default": true
         },
         "upd_sst_sic": {
-          "description": "Switch to update SST/SIC during forecast",
+          "description": "Activates the SST & SIC boundary interpolation and update during forecast",
           "type": "boolean",
           "default": false
         },

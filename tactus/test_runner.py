@@ -19,10 +19,15 @@ from .config_parser import BasicConfig, ConfigPaths, ParsedConfig
 from .datetime_utils import evaluate_date
 from .experiment import get_git_info
 from .fullpos import flatten_list
-from .general_utils import merge_dicts, sanitize_case_name
+from .general_utils import ial_compile_modifs, merge_dicts, sanitize_case_name
 from .host_actions import TactusHost
 from .logs import logger
-from .reference_checker import CheckSummaryAnalysis
+from .reference_checker import (
+    CheckSummaryAnalysis,
+    ciboulai_experiment_status,
+    init_shared_ciboulai_experiment,
+    shared_ciboulai_modifs,
+)
 from .toolbox import Platform
 
 
@@ -36,10 +41,6 @@ class TestCases:
             args: Command line arguments
 
         """
-        ConfigPaths.CONFIG_DATA_SEARCHPATHS.insert(
-            0, os.path.join(os.getcwd(), "config_files")
-        )
-
         self.tactus_host = TactusHost().detect_tactus_host()
 
         definitions = {"general": {}, "modifs": {}}
@@ -67,8 +68,24 @@ class TestCases:
         self.refchecks = definitions.get("refchecks", {})
         self.genchecks = definitions.get("genchecks", {})
         self.test_dir = definitions.get("test_dir", f"ttr-configs/{self.tag}_configs")
+        # description (xpinfo.json) of the Ciboulai experiment shared by the cases
+        self.ciboulai_xpinfo_file = os.path.abspath(f"{self.test_dir}/xpinfo.json")
         self.ial = definitions.get("ial", {})
         self.gl = definitions.get("gl", {})
+        ial_options = {
+            "ial_tag": getattr(args, "ial_tag", None),
+            "ial_repo": getattr(args, "ial_repo", None),
+            "compiler": getattr(args, "compiler", None),
+        }
+        if getattr(args, "compile", False):
+            self.add_compilation(definitions, **ial_options)
+            self.extra.append(
+                str(ConfigPaths.path_from_subpath("tests/test_binaries.toml"))
+            )
+        else:
+            given = [f"--{k.replace('_', '-')}" for k, v in ial_options.items() if v]
+            if given:
+                raise ValueError(f"{', '.join(given)} can only be used with --compile")
         self.selection = self.resolve_selection(definitions)
         self.assigned = {}
         self.generate_refs = args.generate_refs if args.generate_refs else False
@@ -100,6 +117,86 @@ class TestCases:
 
         if self.tag[0].isdigit():
             raise ValueError(f"The tag cannot start with an integer. tag={self.tag}")
+
+    def add_compilation(self, definitions, ial_tag=None, ial_repo=None, compiler=None):
+        """Run the compilation case first and make the selected cases use it.
+
+        Reads general.compile from the test config:
+
+        * case: name of the compilation case, added first to the selection
+        * modifs: modifications applied to all cases, e.g. bindir pointing
+          to the install directory of the compilation case
+
+        Every selected case without a host gets the compilation case as host
+        and mirrors its suite, so it waits for the compilation to finish.
+        Cases that already have a host depend on it through that host.
+
+        The IAL options work as for "tactus compile": ial_tag and ial_repo
+        set what the compilation case clones, and compiler sets
+        submission.compiler for all cases, since they all run the binaries it
+        builds. A compiler that is also a compiler subtag in general.compiler
+        becomes the only active subtag, so case names match the compiler.
+
+        Must be called before resolve_selection, so that compiler subtags are
+        applied to the new host dependencies as well.
+
+        Arguments:
+            definitions (dict): Configuration, updated in place
+            ial_tag (str, optional): IAL git tag/branch/hash to compile
+            ial_repo (str, optional): IAL git repository to clone
+            compiler (str, optional): Compiler to build and run with
+
+        Raises:
+            ValueError: If the compilation case is not configured or not defined
+        """
+        cases = list(self.cases)
+        compile_cases = [x for x in cases if "compile" in x]
+
+        if len(compile_cases) == 0:
+            raise ValueError(f"Found no compile cases in {cases}")
+        if len(compile_cases) > 1:
+            raise ValueError(f"Found more than one compile cases: {compile_cases}")
+
+        compile_case = compile_cases[0]
+
+        selection = definitions["general"].get("selection") or list(self.cases)
+        selection = [case for case in selection if case != compile_case]
+
+        for case in selection:
+            item = self.cases[case]
+            if "host" in item:
+                continue
+            logger.info("Make {} depend on {}", case, compile_case)
+            item["host"] = compile_case
+            modifs = item.setdefault("modifs", {})
+            modifs.setdefault("suite_control", {})["mirror_suite"] = True
+
+        definitions["general"]["selection"] = [compile_case, *selection]
+
+        # What to clone only matters for the compilation case
+        ial_modifs = ial_compile_modifs(ial_tag=ial_tag, ial_repo=ial_repo)
+        if ial_modifs:
+            item = self.cases[compile_case]
+            item["modifs"] = merge_dicts(item.get("modifs", {}), ial_modifs, True)
+            logger.info("Compile IAL with {}", ial_modifs["compile"])
+
+        if compiler is not None:
+            self.modifs = merge_dicts(
+                self.modifs, ial_compile_modifs(compiler=compiler), True
+            )
+            subtags = definitions["general"].get("compiler", {})
+            if compiler in subtags:
+                for tag, value in subtags.items():
+                    value["active"] = tag == compiler
+            elif subtags:
+                logger.warning(
+                    "Compiler {} is not a compiler subtag {}, subtags unchanged",
+                    compiler,
+                    list(subtags),
+                )
+            logger.info("Compile and run with compiler {}", compiler)
+
+        logger.info("Compile in {} before running the selected cases", compile_case)
 
     def resolve_selection(self, definitions):
         """Resolve the selections.
@@ -187,6 +284,9 @@ class TestCases:
 
             # Merge and replace macros
             modifs = merge_dicts(self.modifs, self.refchecks, True)
+            modifs = merge_dicts(
+                modifs, shared_ciboulai_modifs(self.ciboulai_xpinfo_file), True
+            )
             if self.generate_refs:
                 modifs = merge_dicts(modifs, self.genchecks, True)
             modifs = merge_dicts(modifs, self.cases[case].get("modifs", {}), True)
@@ -296,6 +396,18 @@ class TestCases:
             raise FileNotFoundError(msg) from err
 
         cases = flatten_list(self._build_levels())
+        if not self.dry:
+            # one Ciboulai experiment, created or reset here, for all the cases
+            init_shared_ciboulai_experiment(
+                [
+                    f"{self.test_dir}/{config_names['config_names'][case]}.toml"
+                    for case in cases
+                ],
+                self.ciboulai_xpinfo_file,
+                usecase=self.config_name,
+            )
+        remove_cmds = []
+        start_cmds = []
         for case in cases:
             config_name = config_names["config_names"][case]
             prefix_file = f"{self.test_dir}/{config_name}"
@@ -315,24 +427,13 @@ class TestCases:
                     ]
                     for task in self.cases[case]["tasks"]
                 ]
+                start_cmds.extend((None, cmd) for cmd in cmds)
             else:
                 suite_file = f"{prefix_file}.def"
-                cmds = [
-                    [
-                        "start",
-                        "suite",
-                        "--config-file",
-                        config_file,
-                        "-f",
-                        suite_file,
-                        "-k",
-                    ],
-                ]
 
-                # Make sure we remove the case before launching, if requested
+                # Remove all cases before starting any of them, if requested
                 if self.cases[case].get("clean", True):
-                    cmds.insert(
-                        0,
+                    remove_cmds.append(
                         [
                             "remove",
                             "-f",
@@ -343,14 +444,36 @@ class TestCases:
                         ],
                     )
 
-            for cmd in cmds:
-                cmd_txt = " ".join(cmd)
-                logger.info("Use cmd:\n\n{}\n\n", cmd_txt)
+                start_cmds.append(
+                    (
+                        suite_file,
+                        [
+                            "start",
+                            "suite",
+                            "--config-file",
+                            config_file,
+                            "-f",
+                            suite_file,
+                            "-k",
+                        ],
+                    ),
+                )
 
-                if not self.dry:
-                    if self.mode != "task" and os.path.exists(suite_file):
-                        os.remove(suite_file)
-                    tactus_main(cmd)
+        for cmd in remove_cmds:
+            cmd_txt = " ".join(cmd)
+            logger.info("Use cmd:\n\n{}\n\n", cmd_txt)
+
+            if not self.dry:
+                tactus_main(cmd)
+
+        for suite_file, cmd in start_cmds:
+            cmd_txt = " ".join(cmd)
+            logger.info("Use cmd:\n\n{}\n\n", cmd_txt)
+
+            if not self.dry:
+                if self.mode != "task" and os.path.exists(suite_file):
+                    os.remove(suite_file)
+                tactus_main(cmd)
 
     def get_binaries(self):
         """Get the correct binaries."""
@@ -494,7 +617,7 @@ class TestCases:
             validtime=case_config["general.times.start"],
         )
         json_file = platform.substitute(
-            case_config.get("reference_checker.summary.json.file"),
+            case_config.get("reference_checker.summary.ciboulai.analysis_file"),
             basetime=case_config["general.times.start"],
             validtime=case_config["general.times.start"],
         )
@@ -502,6 +625,36 @@ class TestCases:
         check = case_config["reference_checker"]["check"]
 
         return check, case_name, json_file, references_folder
+
+    def log_ciboulai_experiment(self):
+        """Log the Ciboulai experiment of the cases, with its dashboard address."""
+        status = ciboulai_experiment_status(self.ciboulai_xpinfo_file)
+        if status is None:
+            return
+        # markup first, then the values: an xpid or url is never read as markup
+        if status["url"] is None:
+            logger.opt(colors=True).info(
+                "<magenta>Ciboulai experiment {}</magenta>", status["xpid"]
+            )
+            return
+        # the address is shown as a hyperlink: blue and underlined
+        logger.opt(colors=True).info(
+            "<magenta>Ciboulai experiment {}:</magenta> <blue><u>{}</u></blue>",
+            status["xpid"],
+            status["url"],
+        )
+        summary = status["summary"]
+        if isinstance(summary, dict) and "sum" in summary:
+            counts = ", ".join(
+                f"{key} {value}"
+                for key, value in summary.items()
+                if key != "sum" and value
+            )
+            logger.info(
+                "Ciboulai status: {} tasks{}",
+                summary["sum"],
+                f" ({counts})" if counts else "",
+            )
 
     def collect_summaries(self):
         """Collect summaries from the runs."""
@@ -571,6 +724,9 @@ class TestCases:
 
             if not self.verbose:
                 logger.opt(colors=True).info("<blue>Add '-v' for more info</blue>")
+
+            # at the end of the report, where it is easy to find
+            self.log_ciboulai_experiment()
 
     def execute(self, args):
         """Execute test cases.
