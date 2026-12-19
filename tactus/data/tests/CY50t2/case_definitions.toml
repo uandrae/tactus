@@ -547,3 +547,134 @@
 
 [cases.cy50t2_harmonie_arome_target.modifs.system]
   bdclimdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/climate/@HOST_DOMAIN@"
+
+#
+# Large domain tests (DKCOEXP_648x648_2500m)
+# alaro: copy of the mode_start test
+# arome, harmonie_arome: copies of the canari tests
+# Each uses the CY50t2/<model>_large_domain base and a dedicated large_domain climate_files host
+#
+
+[cases.cy50t2_alaro_large_domain_climate_files]
+  base = "CY50t2/alaro_large_domain"
+
+[cases.cy50t2_alaro_large_domain_climate_files.modifs.reference_checker]
+  rules_excluded = ["E923Monthly_06.fafiles"]
+
+[cases.cy50t2_alaro_large_domain_climate_files.modifs.system]
+  case_suffix = "_climate_files"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_alaro_large_domain/climate/@DOMAIN@"
+
+[cases.cy50t2_alaro_large_domain_climate_files.modifs.suite_control]
+  create_time_dependent_suite = false
+
+[cases.cy50t2_alaro_large_domain]
+  base = "CY50t2/alaro_large_domain"
+  host = "cy50t2_alaro_large_domain_climate_files"
+
+[cases.cy50t2_alaro_large_domain.modifs.general.times]
+  cycle_length = "PT3H"
+  end = "PT3H"
+  forecast_range = "PT3H"
+
+[cases.cy50t2_alaro_large_domain.modifs.reference_checker]
+  rules_excluded = ["Forecast.surfex"]
+
+[cases.cy50t2_alaro_large_domain.modifs.suite_control]
+  mode = "start"
+  create_static_data = false
+  mirror_suite = true
+
+[cases.cy50t2_alaro_large_domain.modifs.system]
+  case_suffix = "_large_domain"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_alaro_large_domain/climate/@DOMAIN@"
+
+[cases.cy50t2_arome_large_domain_climate_files]
+  base = "CY50t2/arome_large_domain"
+
+[cases.cy50t2_arome_large_domain_climate_files.modifs.system]
+  case_suffix = "_climate_files"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_arome_large_domain/climate/@DOMAIN@"
+
+[cases.cy50t2_arome_large_domain_climate_files.modifs.suite_control]
+  create_time_dependent_suite = false
+
+[cases.cy50t2_arome_large_domain]
+  base = "CY50t2/arome_large_domain"
+  host = "cy50t2_arome_large_domain_climate_files"
+
+[cases.cy50t2_arome_large_domain.modifs.system]
+  case_suffix = "_large_domain"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_arome_large_domain/climate/@DOMAIN@"
+
+[cases.cy50t2_arome_large_domain.modifs.suite_control]
+  create_static_data = false
+  mirror_suite = true
+  mode = "start"
+  do_extractsqlite = false
+  do_addcalculatedfields = false
+  do_repeat = true
+
+[cases.cy50t2_arome_large_domain.modifs.general.times]
+  end = "PT3H"
+  cycle_length = "PT3H"
+  forecast_range = "PT3H"
+
+[cases.cy50t2_arome_large_domain.modifs.platform]
+  obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
+  varbc_init_dir = "/perm/sis/da/varbc_init"
+  rttov_coefdir = "/ec/project/accord/IAL-data/data/rtcoef/rttov/"
+
+[cases.cy50t2_arome_large_domain.modifs.da]
+  bgcycle = "@GENERAL.TIMES.START@"
+
+[cases.cy50t2_arome_large_domain.modifs.da.surface]
+  active = true
+
+[cases.cy50t2_harmonie_arome_large_domain_climate_files]
+  base = "CY50t2/harmonie_arome_large_domain"
+
+[cases.cy50t2_harmonie_arome_large_domain_climate_files.modifs.submission]
+  precision = "R64"
+
+[cases.cy50t2_harmonie_arome_large_domain_climate_files.modifs.system]
+  case_suffix = "_climate_files"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome_large_domain/climate/@DOMAIN@"
+
+[cases.cy50t2_harmonie_arome_large_domain_climate_files.modifs.suite_control]
+  create_time_dependent_suite = false
+
+[cases.cy50t2_harmonie_arome_large_domain]
+  base = "CY50t2/harmonie_arome_large_domain"
+  host = "cy50t2_harmonie_arome_large_domain_climate_files"
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.submission]
+  precision = "R64"
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.system]
+  case_suffix = "_large_domain"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome_large_domain/climate/@DOMAIN@"
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.suite_control]
+  create_static_data = false
+  mirror_suite = true
+  mode = "start"
+  do_extractsqlite = false
+  do_addcalculatedfields = false
+  do_repeat = true
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.general.times]
+  end = "PT3H"
+  cycle_length = "PT3H"
+  forecast_range = "PT3H"
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.platform]
+  obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
+  varbc_init_dir = "/perm/sis/da/varbc_init"
+  rttov_coefdir = "/ec/project/accord/IAL-data/data/rtcoef/rttov/"
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.da]
+  bgcycle = "@GENERAL.TIMES.START@"
+
+[cases.cy50t2_harmonie_arome_large_domain.modifs.da.surface]
+  active = true
