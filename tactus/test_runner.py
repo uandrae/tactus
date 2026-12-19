@@ -88,6 +88,7 @@ class TestCases:
             given = [f"--{k.replace('_', '-')}" for k, v in ial_options.items() if v]
             if given:
                 raise ValueError(f"{', '.join(given)} can only be used with --compile")
+        self.selections = {}
         self.selection = self.resolve_selection(definitions)
         self.assigned = {}
         self.generate_refs = args.generate_refs if args.generate_refs else False
@@ -185,7 +186,7 @@ class TestCases:
 
         compile_case = compile_cases[0]
 
-        selection = definitions["general"].get("selection") or list(self.cases)
+        selection = self.collect_active_selection(definitions)
         selection = [case for case in selection if case != compile_case]
 
         for case in selection:
@@ -197,7 +198,10 @@ class TestCases:
             modifs = item.setdefault("modifs", {})
             modifs.setdefault("suite_control", {})["mirror_suite"] = True
 
-        definitions["general"]["selection"] = [compile_case, *selection]
+        definitions["general"]["selections"] = {
+            "compile": {"active": True, "selection": [compile_case, *selection]},
+            **definitions["general"].get("selections", {}),
+        }
 
         # What to clone only matters for the compilation case
         ial_modifs = ial_compile_modifs(ial_tag=ial_tag, ial_repo=ial_repo)
@@ -224,6 +228,55 @@ class TestCases:
 
         logger.info("Compile in {} before running the selected cases", compile_case)
 
+    def collect_active_selection(self, definitions):
+        """Combine the case lists of the active selection sections.
+
+        The tests to run are defined by an arbitrary number of sub-sections
+        of general.selections, e.g.
+
+        [general.selections.standard_tests]
+          active = true
+          selection = ["a_case", "another_case"]
+
+        The actual selection is the combination of the selections of all
+        active sub-sections, in order of definition and without duplicates.
+        An active sub-section with an empty selection includes all cases, and
+        so does a config without any selection sub-sections.
+
+        Arguments:
+            definitions (dict): Configuration
+
+        Returns:
+            selection (list): List of selected cases
+
+        Raises:
+            ValueError: If the removed general.selection list is present
+
+        """
+        general = definitions["general"]
+        if "selection" in general:
+            msg = (
+                "general.selection has been replaced by [general.selections], "
+                "move the selection into an active [general.selections.<name>] section"
+            )
+            raise ValueError(msg)
+        self.selections = general.get("selections", {})
+        if len(self.selections) == 0:
+            logger.info("No selection sections defined, include all cases")
+            return list(self.cases)
+        selection = []
+        for name, section in self.selections.items():
+            if not section.get("active", False):
+                continue
+            section_selection = list(section.get("selection", []))
+            if len(section_selection) == 0:
+                logger.info("Selection {} is empty, include all cases", name)
+                section_selection = list(self.cases)
+            selection.extend(section_selection)
+        if len(selection) == 0:
+            logger.info("No active selection sections, no cases selected")
+        return list(dict.fromkeys(selection))
+
     def resolve_selection(self, definitions):
         """Resolve the selections.
 
@@ -234,10 +287,7 @@ class TestCases:
             selection (list): List of selected configurations
 
         """
-        selection = definitions["general"].get("selection", [])
-        if len(selection) == 0:
-            logger.info("Selection is empty, include all cases")
-            selection = list(self.cases)
+        selection = self.collect_active_selection(definitions)
 
         # Handle subtags and update selection accordingly
         with contextlib.suppress(KeyError):
@@ -271,6 +321,19 @@ class TestCases:
         logger.info("Available cases:")
         for x in self.cases:
             logger.info("    {}", x)
+        if len(self.selections) == 0:
+            logger.info("No selection sections defined, all cases selected")
+        for name, section in self.selections.items():
+            active = section.get("active", False)
+            logger.info("Selection {} (active = {}):", name, active)
+            if not active:
+                continue
+            section_selection = section.get("selection", [])
+            if len(section_selection) == 0:
+                logger.info("    all cases")
+                continue
+            for x in section_selection:
+                logger.info("    {}", x)
         logger.info("Selected cases:")
         for x in self.selection:
             logger.info("    {}", x)

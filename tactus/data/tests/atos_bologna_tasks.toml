@@ -1,7 +1,10 @@
 [general]
   mode = "task"
-  selection = ["cy49t2_alaro"]
   tag = "task_test_"
+
+[general.selections.standard_tests]
+  active = true
+  selection = ["cy49t2_alaro"]
 
 [include]
   cases = "task_definitions.toml"

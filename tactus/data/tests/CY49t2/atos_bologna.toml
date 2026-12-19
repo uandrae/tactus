@@ -1,5 +1,8 @@
 [general]
   reference_date = "2026-06-18T00:00:00Z"
+
+[general.selections.standard_tests]
+  active = true
   selection = [
     "cy49t2_alaro_climate_files",
     "cy49t2_alaro",

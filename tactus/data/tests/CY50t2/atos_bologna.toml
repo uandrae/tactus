@@ -1,5 +1,8 @@
 [general]
   reference_date = "2026-06-18T00:00:00Z"
+
+[general.selections.standard_tests]
+  active = true
   selection = [
     "cy50t2_alaro_climate_files",
     "cy50t2_alaro",
@@ -21,6 +24,17 @@
     "cy50t2_harmonie_arome_slaf",
     "cy50t2_harmonie_arome_mode_start",
     "cy50t2_harmonie_arome_target",
+  ]
+
+[general.selections.large_tests]
+  active = false
+  selection = [
+    "cy50t2_alaro_large_domain_climate_files",
+    "cy50t2_alaro_large_domain",
+    "cy50t2_arome_large_domain_climate_files",
+    "cy50t2_arome_large_domain",
+    "cy50t2_harmonie_arome_large_domain_climate_files",
+    "cy50t2_harmonie_arome_large_domain",
   ]
 
 [general.compiler.gnu]

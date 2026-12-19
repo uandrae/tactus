@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add `suite_control.do_repeat` to run the cycles of one day in a daily ecFlow YMD repeat. [#XXX](https://github.com/ACCORD-NWP/tactus/pull/XXX)(@pardallio)
 
 ### Changed
+- Replace the test runner `general.selection` list by an arbitrary number of `[general.selections.<name>]` sections (e.g. `standard_tests`, `large_tests`) with `active` flags. The selection run is the combination of the active sections, and `tactus test -l` prints the active tests per section. [#XXX](https://github.com/ACCORD-NWP/tactus/pull/XXX)(@uandrae)
 - Use single ecf_host on atos_bologna [#327](https://github.com/ACCORD-NWP/tactus/pull/327)(@uandrae)
 - Update gl package reference and the reference checker xtool signal handling [#317](https://github.com/ACCORD-NWP/tactus/pull/317)(@uandrae)
 - Update PR instructions for the case of norm changes [\#319](https://github.com/ACCORD-NWP/tactus/pull/319)(@uandrae)

@@ -37,7 +37,7 @@ These options are rejected without `--compile`.
 
 Use the same `--build` options for `-m` and `-r`, since the selection and dependencies differ with and without them.
 ## Check
-To list available and activated cases do
+To list available cases and the active tests per selection sub-section do
 
 ```
 tactus test -c tactus/data/tests/CY50t2/atos_bologna.toml -l
@@ -86,17 +86,26 @@ The config file has a four main sections: general, case, modifs and ial. Here we
 
 The general section defines the selection of cases and possible compiler extensions. If tag is not set it's taken from the used tactus branch or tag. In extra we can define extra config files to include.
 
+The cases to run are grouped in named sub-sections under `[general.selections]`. Any number of sub-sections can be defined, each with an `active` flag and a `selection` list of cases. The selection actually run is the combination of the selections of all active sub-sections.
+
 ```
 [general]
   reference_date  = "-P1D"
   tag = "my_label_"
   extra = []
+
+[general.selections.standard_tests]
+  active = true
   selection = [
     "cy49t2_alaro",
     "cy49t2_alaro_target",
   ]
+
+[general.selections.large_tests]
+  active = false
+  selection = []
 ```
-Leaving out the selection section will run all defined cases. Check with `-l` how it works.
+An active sub-section with an empty selection runs all defined cases, and so does leaving out `[general.selections]` entirely. Check with `-l` how it works, which prints the active tests per sub-section.
 To test different compilers we can add the compiler section. Here we define the section as active, configurations patterns to exclude and possible extra config files.
 ```
 [general.compiler.gnu_]
