@@ -57,3 +57,12 @@
 
 [suite_control]
   n_io_merge = 1
+
+[submission.task_exceptions.Canari]
+  NPROC = 16
+
+[submission.task_exceptions.Canari.BATCH]
+  MEM = "#SBATCH --mem=120GB"
+  NODES = "#SBATCH --nodes=1"
+  NTASKS = "#SBATCH --ntasks=16"
+  WALLTIME = "#SBATCH --time=00:30:00"

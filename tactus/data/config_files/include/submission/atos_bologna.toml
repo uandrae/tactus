@@ -73,7 +73,6 @@
   NPROC = 1
 
 [submission.task_exceptions.Canari.BATCH]
-  MEM = "#SBATCH --mem=120000MB"
   NODES = "#SBATCH --nodes=1"
   NTASKS = "#SBATCH --ntasks=1"
   WALLTIME = "#SBATCH --time=00:30:00"

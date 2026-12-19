@@ -5,6 +5,9 @@
 [modifs.cleaning.PostMortem.ecf_files]
   active = false
 
+[modifs.cleaning.CycleCleaning.ecf_out]
+  active = false
+
 [modifs.fdb.expver_restrictions]
   test = ["snh02", "lrb_465000527_efdev"]
 
@@ -58,13 +61,20 @@
 
 [modifs.submission]
   max_ecf_tasks = 5
-  precision = "R64"
 
 [modifs.submission.task_exceptions.Marsprep.BATCH]
   WALLTIME = "#SBATCH --time=12:00:00"
 
 [modifs.submission.task_exceptions.PgdFilterTownFrac.ENV]
   ECF_TRIES = 15
+
+[modifs.submission.task_exceptions.Canari]
+  NPROC = 1
+
+[modifs.submission.task_exceptions.Canari.BATCH]
+  NODES = "#SBATCH --nodes=1"
+  NTASKS = "#SBATCH --ntasks=1"
+  WALLTIME = "#SBATCH --time=00:30:00"
 
 [modifs.suite_control]
   do_archiving = false

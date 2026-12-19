@@ -232,6 +232,38 @@
   create_static_data = false
   mirror_suite = true
 
+[cases.cy50t2_arome_canari]
+  base = "CY50t2/arome"
+  host = "cy50t2_arome_climate_files"
+
+[cases.cy50t2_arome_canari.modifs.system]
+  case_suffix = "_canari"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_arome/climate/@DOMAIN@"
+
+[cases.cy50t2_arome_canari.modifs.suite_control]
+  create_static_data = false
+  mirror_suite = true
+  mode = "start"
+  do_extractsqlite = false
+  do_addcalculatedfields = false
+  do_repeat = true
+
+[cases.cy50t2_arome_canari.modifs.general.times]
+  end = "PT3H"
+  cycle_length = "PT3H"
+  forecast_range = "PT3H"
+
+[cases.cy50t2_arome_canari.modifs.platform]
+  obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
+  varbc_init_dir = "/perm/sis/da/varbc_init"
+  rttov_coefdir = "/ec/project/accord/IAL-data/data/rtcoef/rttov/"
+
+[cases.cy50t2_arome_canari.modifs.da]
+  bgcycle = "@GENERAL.TIMES.START@"
+
+[cases.cy50t2_arome_canari.modifs.da.surface]
+  active = true
+
 [cases.cy50t2_arome_ddh]
   base = "CY50t2/arome"
   extra = ["tactus/data/config_files/modifications/ddh.toml"]
@@ -301,24 +333,6 @@
   create_static_data = false
   mirror_suite = true
 
-[cases.cy50t2_arome_mode_start]
-  base = "CY50t2/arome"
-  host = "cy50t2_arome_climate_files"
-
-[cases.cy50t2_arome_mode_start.modifs.general.times]
-  cycle_length = "PT3H"
-  end = "PT3H"
-  forecast_range = "PT3H"
-
-[cases.cy50t2_arome_mode_start.modifs.suite_control]
-  mode = "start"
-  create_static_data = false
-  mirror_suite = true
-
-[cases.cy50t2_arome_mode_start.modifs.system]
-  case_suffix = "_mode_start"
-  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_arome/climate/@DOMAIN@"
-
 [cases.cy50t2_arome_R64]
   base = "CY50t2/arome"
   host = "cy50t2_arome"
@@ -357,6 +371,9 @@
 [cases.cy50t2_harmonie_arome_climate_files]
   base = "CY50t2/harmonie_arome"
 
+[cases.cy50t2_harmonie_arome_climate_files.modifs.submission]
+  precision = "R64"
+
 [cases.cy50t2_harmonie_arome_climate_files.modifs.system]
   case_suffix = "_climate_files"
   climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/climate/@DOMAIN@"
@@ -368,6 +385,9 @@
   base = "CY50t2/harmonie_arome"
   host = "cy50t2_harmonie_arome_climate_files"
 
+[cases.cy50t2_harmonie_arome.modifs.submission]
+  precision = "R64"
+
 [cases.cy50t2_harmonie_arome.modifs.system]
   climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/climate/@DOMAIN@"
   intp_bddir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/intp_bddir/@YYYY@/@MM@/@DD@/@HH@/@MEMBER_STR@"
@@ -377,10 +397,48 @@
   create_static_data = false
   mirror_suite = true
 
+[cases.cy50t2_harmonie_arome_canari]
+  base = "CY50t2/harmonie_arome"
+  host = "cy50t2_harmonie_arome_climate_files"
+
+[cases.cy50t2_harmonie_arome_canari.modifs.submission]
+  precision = "R64"
+
+[cases.cy50t2_harmonie_arome_canari.modifs.system]
+  case_suffix = "_canari"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_arome/climate/@DOMAIN@"
+
+[cases.cy50t2_harmonie_arome_canari.modifs.suite_control]
+  create_static_data = false
+  mirror_suite = true
+  mode = "start"
+  do_extractsqlite = false
+  do_addcalculatedfields = false
+  do_repeat = true
+
+[cases.cy50t2_harmonie_arome_canari.modifs.general.times]
+  end = "PT3H"
+  cycle_length = "PT3H"
+  forecast_range = "PT3H"
+
+[cases.cy50t2_harmonie_arome_canari.modifs.platform]
+  obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
+  varbc_init_dir = "/perm/sis/da/varbc_init"
+  rttov_coefdir = "/ec/project/accord/IAL-data/data/rtcoef/rttov/"
+
+[cases.cy50t2_harmonie_arome_canari.modifs.da]
+  bgcycle = "@GENERAL.TIMES.START@"
+
+[cases.cy50t2_harmonie_arome_canari.modifs.da.surface]
+  active = true
+
 [cases.cy50t2_harmonie_arome_ddh]
   base = "CY50t2/harmonie_arome"
   extra = ["tactus/data/config_files/modifications/ddh.toml"]
   host = "cy50t2_harmonie_arome"
+
+[cases.cy50t2_harmonie_arome_ddh.modifs.submission]
+  precision = "R64"
 
 [cases.cy50t2_harmonie_arome_ddh.modifs.system]
   case_suffix = "_ddh"
@@ -404,6 +462,9 @@
   ]
   host = "cy50t2_harmonie_arome"
 
+[cases.cy50t2_harmonie_arome_slaf.modifs.submission]
+  precision = "R64"
+
 [cases.cy50t2_harmonie_arome_slaf.modifs.eps.general]
   members = "0:3"
 
@@ -421,6 +482,9 @@
     "tactus/data/config_files/modifications/eps/eps_7members.toml",
     "tactus/data/config_files/modifications/CY50t2/harmonie_arome/eps.toml",
   ]
+
+[cases.cy50t2_harmonie_arome_eps.modifs.submission]
+  precision = "R64"
 
 [cases.cy50t2_harmonie_arome_eps.modifs.eps.general]
   members = "0:3"
@@ -445,24 +509,6 @@
 [cases.cy50t2_harmonie_arome_eps.modifs.reference_checker]
   check = false
   generate = false
-
-[cases.cy50t2_harmonie_arome_mode_start]
-  base = "CY50t2/harmonie_arome"
-  host = "cy50t2_harmonie_arome_climate_files"
-
-[cases.cy50t2_harmonie_arome_mode_start.modifs.general.times]
-  cycle_length = "PT3H"
-  end = "PT3H"
-  forecast_range = "PT3H"
-
-[cases.cy50t2_harmonie_arome_mode_start.modifs.suite_control]
-  mode = "start"
-  create_static_data = false
-  mirror_suite = true
-
-[cases.cy50t2_harmonie_arome_mode_start.modifs.system]
-  case_suffix = "_mode_start"
-  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/climate/@DOMAIN@"
 
 [cases.cy50t2_harmonie_arome_R64]
   base = "CY50t2/harmonie_arome"
@@ -489,6 +535,9 @@
   base = "CY50t2/harmonie_arome"
   host = "cy50t2_harmonie_arome"
   extra = ["tactus/data/config_files/modifications/target.toml"]
+
+[cases.cy50t2_harmonie_arome_target.modifs.submission]
+  precision = "R64"
 
 [cases.cy50t2_harmonie_arome_target.modifs.general.times]
   end = "PT0H"

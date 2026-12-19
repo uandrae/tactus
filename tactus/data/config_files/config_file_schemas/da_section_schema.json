@@ -19,7 +19,10 @@
     "bgcycle": {
       "description": "Cold-start cycle, given as a date-time string 'YYYY-MM-DDTHH:mm:ssZ'. The Assimilation family is skipped for it and OopsVar may run without VarBC.",
       "type": "string",
-      "format": "date-time"
+      "anyOf": [
+        { "format": "date-time" },
+        { "pattern": "^@.*@$" }
+      ]
     },
     "use_analysis": {
       "description": "If true (default), the Forecast starts from this cycle's analysis when do_assimilation is set.",
