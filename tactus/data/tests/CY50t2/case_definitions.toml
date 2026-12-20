@@ -247,6 +247,7 @@
   do_extractsqlite = false
   do_addcalculatedfields = false
   do_repeat = true
+  do_assimilation = true
 
 [cases.cy50t2_arome_canari.modifs.general.times]
   end = "PT3H"
@@ -264,6 +265,8 @@
 [cases.cy50t2_arome_canari.modifs.da.surface]
   active = true
 
+[cases.cy50t2_arome_canari.modifs.da.upper_air]
+  active = false
 [cases.cy50t2_arome_ddh]
   base = "CY50t2/arome"
   extra = ["tactus/data/config_files/modifications/ddh.toml"]
@@ -406,7 +409,7 @@
 
 [cases.cy50t2_harmonie_arome_canari.modifs.system]
   case_suffix = "_canari"
-  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_arome/climate/@DOMAIN@"
+  climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/climate/@DOMAIN@"
 
 [cases.cy50t2_harmonie_arome_canari.modifs.suite_control]
   create_static_data = false
@@ -415,6 +418,7 @@
   do_extractsqlite = false
   do_addcalculatedfields = false
   do_repeat = true
+  do_assimilation = true
 
 [cases.cy50t2_harmonie_arome_canari.modifs.general.times]
   end = "PT3H"
@@ -431,6 +435,8 @@
 
 [cases.cy50t2_harmonie_arome_canari.modifs.da.surface]
   active = true
+[cases.cy50t2_harmonie_arome_canari.modifs.da.upper_air]
+  active = false
 
 [cases.cy50t2_harmonie_arome_ddh]
   base = "CY50t2/harmonie_arome"
@@ -547,13 +553,6 @@
 
 [cases.cy50t2_harmonie_arome_target.modifs.system]
   bdclimdir = "@REFERENCE_DATA@/@CASE_PREFIX@/cy50t2_harmonie_arome/climate/@HOST_DOMAIN@"
-
-#
-# Large domain tests (DKCOEXP_648x648_2500m)
-# alaro: copy of the mode_start test
-# arome, harmonie_arome: copies of the canari tests
-# Each uses the CY50t2/<model>_large_domain base and a dedicated large_domain climate_files host
-#
 
 [cases.cy50t2_alaro_large_domain_climate_files]
   base = "CY50t2/alaro_large_domain"
