@@ -9,6 +9,7 @@
   rules_active = [
     "C903_0-6.fafiles",
     "C903_0-6.namelist",
+    "Canari.fafiles",
     "E923Monthly_06.fafiles",
     "E923Monthly_06.namelist",
     "E923Update.fafiles",
@@ -28,6 +29,13 @@
     "Prep.namelist",
   ]
   suppress_exception = false
+[refchecks.reference_checker.task.Canari.fafiles]
+  inpath = "@DADIR@/surface/canari"
+  method = "HistoryFields"
+  pattern = "ICMSHANAL*"
+  generate_folder = "@REFERENCES_GENERATION_FOLDER@/@REF_CASE@/@ARCHIVE_TIMESTAMP@/@MEMBER_STR@"
+  reference_folder = "@REFERENCES_FOLDER@/@REF_CASE@/@ARCHIVE_TIMESTAMP@/@MEMBER_STR@"
+  result_folder = "@WRK@/checks/Canari"
 
 [refchecks.reference_checker.task.PertAna.fafiles]
   inpath = "@ARCHIVE@"

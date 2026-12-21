@@ -19,8 +19,8 @@
 [cases.obsprocess_obsconvert]
   base = "CY50t2/arome"
 
-[cases.obsprocess_bator.modifs.system]
-  case_suffix = "_obsprocess_obsconvert"
+[cases.obsprocess_obsconvert.modifs.general]
+  case = "@CASE_PREFIX@_@CYCLE@_@YMD_START@_obsprocess_obsconvert"
 
 [cases.obsprocess_obsconvert.modifs.reference_checker]
   check = false
@@ -37,11 +37,14 @@
   active = true
   odbconverter = "Obsconvert"
 
+[cases.obsprocess_obsconvert.modifs.platform]
+  obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
+
 [cases.obsprocess_bator]
   base = "CY50t2/arome"
 
-[cases.obsprocess_bator.modifs.system]
-  case_suffix = "_obsprocess_bator"
+[cases.obsprocess_bator.modifs.general]
+  case = "@CASE_PREFIX@_@CYCLE@_@YMD_START@_obsprocess_bator"
 
 [cases.obsprocess_bator.modifs.reference_checker]
   check = false
@@ -258,6 +261,7 @@
 
 [cases.arome_canari.modifs.da.upper_air]
   active = false
+
 [cases.arome_ddh]
   base = "CY50t2/arome"
   extra = ["tactus/data/config_files/modifications/ddh.toml"]
@@ -541,15 +545,16 @@
 [cases.arome_large_domain_climate_files.modifs.suite_control]
   create_time_dependent_suite = false
 
-[cases.arome_large_domain_canari]
+[cases.arome_large_domain_analysis]
   base = "CY50t2/arome_large_domain"
+  extra = ["tactus/data/config_files/include/vertical_levels/harmonie-arome_65.toml"]
   host = "arome_large_domain_climate_files"
 
-[cases.arome_large_domain_canari.modifs.system]
-  case_suffix = "_canari"
+[cases.arome_large_domain_analysis.modifs.system]
+  case_suffix = "_analysis"
   climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/arome/climate/@DOMAIN@"
 
-[cases.arome_large_domain_canari.modifs.suite_control]
+[cases.arome_large_domain_analysis.modifs.suite_control]
   create_static_data = false
   mirror_suite = true
   mode = "start"
@@ -558,24 +563,24 @@
   do_repeat = true
   do_assimilation = true
 
-[cases.arome_large_domain_canari.modifs.general.times]
+[cases.arome_large_domain_analysis.modifs.general.times]
   end = "PT3H"
   cycle_length = "PT3H"
   forecast_range = "PT3H"
 
-[cases.arome_large_domain_canari.modifs.platform]
+[cases.arome_large_domain_analysis.modifs.platform]
   obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
   varbc_init_dir = "/perm/sis/da/varbc_init"
   rttov_coefdir = "/ec/project/accord/IAL-data/data/rtcoef/rttov/"
 
-[cases.arome_large_domain_canari.modifs.da]
+[cases.arome_large_domain_analysis.modifs.da]
   bgcycle = "@GENERAL.TIMES.START@"
 
-[cases.arome_large_domain_canari.modifs.da.surface]
+[cases.arome_large_domain_analysis.modifs.da.surface]
   active = true
 
-[cases.arome_large_domain_canari.modifs.da.upper_air]
-  active = false
+[cases.arome_large_domain_analysis.modifs.da.upper_air]
+  active = true
 
 [cases.harmonie_arome_large_domain_climate_files]
   base = "CY50t2/harmonie_arome_large_domain"
@@ -590,41 +595,40 @@
 [cases.harmonie_arome_large_domain_climate_files.modifs.suite_control]
   create_time_dependent_suite = false
 
-[cases.harmonie_arome_large_domain_canari]
+[cases.harmonie_arome_large_domain_analysis]
   base = "CY50t2/harmonie_arome_large_domain"
+  extra = ["tactus/data/config_files/include/vertical_levels/harmonie-arome_65.toml"]
   host = "harmonie_arome_large_domain_climate_files"
 
-[cases.harmonie_arome_large_domain_canari.modifs.submission]
+[cases.harmonie_arome_large_domain_analysis.modifs.submission]
   precision = "R64"
 
-[cases.harmonie_arome_large_domain_canari.modifs.system]
-  case_suffix = "_canari"
+[cases.harmonie_arome_large_domain_analysis.modifs.system]
+  case_suffix = "_analysis"
   climdir = "@REFERENCE_DATA@/@CASE_PREFIX@/harmonie_arome/climate/@DOMAIN@"
 
-[cases.harmonie_arome_large_domain_canari.modifs.suite_control]
+[cases.harmonie_arome_large_domain_analysis.modifs.suite_control]
   create_static_data = false
   mirror_suite = true
   mode = "start"
-  do_extractsqlite = false
-  do_addcalculatedfields = false
   do_repeat = true
   do_assimilation = true
 
-[cases.harmonie_arome_large_domain_canari.modifs.general.times]
+[cases.harmonie_arome_large_domain_analysis.modifs.general.times]
   end = "PT3H"
   cycle_length = "PT3H"
   forecast_range = "PT3H"
 
-[cases.harmonie_arome_large_domain_canari.modifs.platform]
+[cases.harmonie_arome_large_domain_analysis.modifs.platform]
   obs_dir = "/ec/project/accord/tactus/obs/@YYYY@/@MM@/@DD@"
   varbc_init_dir = "/perm/sis/da/varbc_init"
   rttov_coefdir = "/ec/project/accord/IAL-data/data/rtcoef/rttov/"
 
-[cases.harmonie_arome_large_domain_canari.modifs.da]
+[cases.harmonie_arome_large_domain_analysis.modifs.da]
   bgcycle = "@GENERAL.TIMES.START@"
 
-[cases.harmonie_arome_large_domain_canari.modifs.da.surface]
+[cases.harmonie_arome_large_domain_analysis.modifs.da.surface]
   active = true
 
-[cases.harmonie_arome_large_domain_canari.modifs.da.upper_air]
-  active = false
+[cases.harmonie_arome_large_domain_analysis.modifs.da.upper_air]
+  active = true
