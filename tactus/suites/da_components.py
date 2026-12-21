@@ -10,6 +10,7 @@ from typing import List
 from tactus.datetime_utils import as_datetime
 
 from ..submission import TaskSettings
+from ..toolbox import Platform
 from .base import EcflowSuiteFamily, EcflowSuiteTask
 from .suite_utils import combine_triggers
 
@@ -367,7 +368,8 @@ class AssimilationFamily(EcflowSuiteFamily):
         # avoids that limitation while keeping the expression runtime-visible.
         # NOTE: for repeat YMD, IS_BGCYCLE would need to be a derived variable
         # (computed from the repeat counter) rather than a generation-time constant.
-        bgcycle = config.get("da.bgcycle", "")
+        platform = Platform(config)
+        bgcycle = platform.substitute(config.get("da.bgcycle", ""))
         if bgcycle and self.ecf_node is not None:
             is_bgcycle = int(as_datetime(cycle_basetime) == as_datetime(bgcycle))
             self.ecf_node.add_variable("IS_BGCYCLE", is_bgcycle)
