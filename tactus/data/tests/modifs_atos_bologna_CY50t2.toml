@@ -40,7 +40,7 @@
 
 [modifs.submission]
   bindir = "/scratch/snh/install/intel/bin"
-  bindir_gl = "/scratch/snh/tactus/feature_accordify_config_intelCY50t2_compile/install/R64/bin"
+  bindir_gl = "/ec/project/accord/IAL/CY50t2/latest/R64/intel/default/bin"
   max_ecf_tasks = 5
 
 [modifs.submission.task_exceptions.Forecast]
